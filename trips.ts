@@ -1,0 +1,12 @@
+import { z } from 'zod';
+import type { Database } from '@/integrations/supabase/types';
+export type Trip = Database['public']['Tables']['trips']['Row'] & { interest: number };
+export const images: Record<string,string> = { madeira: import.meta.env.BASE_URL+'madeira.svg', tuscany: import.meta.env.BASE_URL+'tuscany.svg', paris: import.meta.env.BASE_URL+'paris.svg' };
+export const imageFor = (key: string) => images[key] ?? import.meta.env.BASE_URL+'madeira.svg';
+export const tripSchema = z.object({ destination: z.string().trim().min(2).max(100), name: z.string().trim().min(3).max(120), start_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), end_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), budget: z.coerce.number().int().min(1).max(100000), description: z.string().trim().min(10).max(3000), group_size: z.coerce.number().int().min(2).max(100), visibility: z.enum(['public','private']), category: z.enum(['Matkamine','Gurmee','Kultuur','Puhkus','Seiklus']) }).refine(d=>d.end_date >= d.start_date, { message:'Lõppkuupäev peab olema alguskuupäevast hilisem.',path:['end_date'] });
+export const interestSchema = z.object({ trip_id: z.string().uuid(), name:z.string().trim().min(2).max(100),email:z.string().trim().email().max(255), consent:z.literal(true) });
+export const progress = (interest:number, size:number) => Math.min(100, Math.max(0, Math.round(interest / Math.max(1,size) * 100)));
+export const dates = (start:string,end:string) => `${new Date(start+'T12:00:00').toLocaleDateString('et-EE',{day:'numeric',month:'short'})} – ${new Date(end+'T12:00:00').toLocaleDateString('et-EE',{day:'numeric',month:'short',year:'numeric'})}`;
+export const price = (n:number) => new Intl.NumberFormat('et-EE').format(n);
+export const statusLabel: Record<string,string> = { pending:'Ootab ülevaatamist', approved:'Kaaslaste ootel', arranging:'Korraldamisel', closed:'Lõpetatud' };
+export const pageHead = (title:string, description='Algata oma unistuste reis, leia reisikaaslased ja jäta korraldamine Estravelile.') => ({meta:[{title:`${title} | TripStarter by Estravel`},{name:'description',content:description},{property:'og:title',content:title},{property:'og:description',content:description},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary_large_image'}]});
