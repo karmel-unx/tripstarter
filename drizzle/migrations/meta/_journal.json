@@ -1,0 +1,13 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1797065263582,
+      "tag": "0000_tripstarter_trips_and_interest",
+      "breakpoints": true
+    }
+  ]
+}
